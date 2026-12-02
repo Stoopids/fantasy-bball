@@ -6,6 +6,10 @@
 # `git show HEAD~1:data/<file>`; roll back with `git revert <sha>`.
 name: refresh-data
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-data.yml'
   schedule:
     # UTC. Every 30 min, Nov 1 - Mar 31. GitHub often drops this cron, so each
     # successful run on main also queues the next one (see the last step).
