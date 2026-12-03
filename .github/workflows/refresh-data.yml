@@ -58,16 +58,28 @@ jobs:
       - name: build data.js (one file, read-only textdb)
         run: node tools/build_ball_data.js
       - name: commit data/ only (bot identity)
+        # Generated files conflict if one refresh commit is rebased onto another.
+        # Put this run's files on the latest main and push that, instead of rebasing.
         run: |
           set -eu
           git config user.name  "fantasy-bball-refresh[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/scores.json data/tournament.json data/net.json data.js
-          if git diff --cached --quiet; then echo "no data change"; exit 0; fi
-          # refuse if anything outside the published data files is staged
-          if git diff --cached --name-only | grep -v -E '^(data/|data\.js$)'; then echo "non-data change staged, aborting"; exit 1; fi
-          git commit -m "data: auto refresh $(date -u +%FT%H:%MZ)"
-          git pull --rebase --autostash -q && git push -q
+          mkdir -p "$RUNNER_TEMP/pub"
+          cp data/scores.json data/tournament.json data/net.json data.js "$RUNNER_TEMP/pub/"
+          publish() {
+            git fetch origin main
+            git checkout -f -B main origin/main
+            cp "$RUNNER_TEMP/pub/scores.json" data/scores.json
+            cp "$RUNNER_TEMP/pub/tournament.json" data/tournament.json
+            cp "$RUNNER_TEMP/pub/net.json" data/net.json
+            cp "$RUNNER_TEMP/pub/data.js" data.js
+            git add -- data/scores.json data/tournament.json data/net.json data.js
+            if git diff --cached --quiet; then echo "no data change"; return 0; fi
+            if git diff --cached --name-only | grep -v -E '^(data/|data\.js$)'; then echo "non-data change staged, aborting"; return 1; fi
+            git commit -m "data: auto refresh $(date -u +%FT%H:%MZ)"
+            git push origin HEAD:main
+          }
+          publish || publish
       - name: queue the next refresh
         # GitHub drops the 30-minute cron (a few runs a day). This run starts the next one.
         if: success() && github.ref == 'refs/heads/main'
