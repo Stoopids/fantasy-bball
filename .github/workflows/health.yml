@@ -1,5 +1,5 @@
 # Four times a day (02:17, 08:17, 14:17, 20:17 UTC), plus a manual run.
-# A push of this file only queues one workflow_dispatch, so the checks run once.
+# A push of this file only queues one workflow_dispatch of the checks.
 # Built-in GITHUB_TOKEN only. No new secrets.
 name: health
 on:
