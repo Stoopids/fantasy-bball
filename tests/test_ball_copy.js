@@ -27,5 +27,5 @@ for(const kind of ['new','del','close','bet','settle']){
   assert.strictEqual(ball.waText(plain,kind,'Jim'),stoop.waText(plain,kind,'Jim'),kind+' plain');
 }
 const open=ball.waText(siena,'new');
-assert.ok(open.startsWith('💣 $5 Paul E v Jim 💣\nSiena +28.5 v St John\'s\nNov 18 · Exp: Tip'),open);
+assert.ok(open.startsWith('💣 $5 Paul E v Jim (1 Stoop) 💣\nSiena +28.5 v St John\'s\nNov 18 · Exp: Tip'),open);
 console.log('ok accepted copy uses the exploding bomb');
